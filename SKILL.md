@@ -1,143 +1,32 @@
 ---
 name: touchstone
-description: Reality-first proof discipline for any claim that software works. Use whenever work is about to be called done, working, verified, or ready for review - and whenever reviewing such a claim. Reality is the first test; regression coverage preserves what reality proved.
+description: Work from reality when building, deciding whether work is ready, or reviewing a result. Use direct observation to guide the work, prove what it does, and decide which checks are worth repeating.
 ---
 
 # Touchstone
 
-A claim that software works is a claim about reality, and reality is the
-first test the software must pass. Run the real thing before calling it
-done; cover it with tests after it is known to work, so regressions are
-caught quickly and cheaply.
+Reality is the first test the work must pass. Start where the result has to hold. Work with the actual system or source, let what you observe shape the work, and try the result there as you go. Once you have seen it work, preserve that behavior with the smallest regression test that would catch it breaking.
 
-## The order
+## Work from reality
 
-1. Solve the real problem in reality first: the closest safe, faithful,
-   production-shaped environment you can reach from where you work - the
-   real API shape, the real device or platform, the real deployment
-   configuration. Safe means safe: never unrestricted testing against live
-   production services, customer data, or irreversible operations without
-   explicit authorization.
-2. Confirm the behavior by running it and observing the result - not by
-   reading the code, not by compiling it, not by imagining the run.
-3. Only after reality has passed, add the smallest regression coverage that
-   would fail if the proven behavior broke: integration coverage first,
-   unit coverage after, UI checks where the visible surface is the product.
+When building against an API, make a representative request to the version you intend to use. Look at the response. Build a small working path around what the service actually returns and run it end to end. If the code and its tests share an imagined response, every test can pass while the first real request fails.
 
-Tests preserve what reality proved. Tests written for unproven code enshrine
-a guess in the wrong shape and force rework once reality disagrees. One
-shape of failing-test-first remains reality-first: when a real failure has
-been observed, freezing it as a RED regression check before the fix
-preserves an observation. What this order forbids is enshrining guesses
-about behavior never observed.
+A polished report can repeat a prior report’s wrong district. Before drafting the finding, locate the parcel on the governing map and read the applicable provision. Let those sources determine the finding and cite both.
 
-## Evidence classes
+Get explicit authorization before changing or disrupting live production services, using customer data, or performing irreversible operations. Work in the closest safe setting that can show the behavior. If part of it is out of reach, exercise what you can and say what remains unproved. An observed failure gives you a regression case. Reproduce it, fix it, and observe the repair on the path that failed.
 
-Evidence types are not interchangeable. Each proves only what it exercised:
+## Decide what still needs proof
 
-- **Inspection** - reading source, diffs, or strings in a binary - proves
-  structure.
-- **A build** proves compilation.
-- **A seam test** - a unit, API, or contract test, possibly against stubs -
-  proves the seam it ran, not the screen and not the deployed runtime.
-- **A runtime run** - launching the real artifact against its real
-  counterpart - proves only the behavior actually exercised and observed
-  in that run.
-- **Physical experience** - a human on the real device in real conditions -
-  proves only what was actually observed.
+Use reliable observations already made by you, a teammate, or an outside source when they cover the same claim under conditions that still hold. Before reusing proof, check what changed, including prompts or configuration that guide behavior. Investigate background claims when real doubt could change what you deliver. Run the path you changed. Prove your part. To claim the whole works, observe the parts working together. The same run can also prove the parts you saw work.
 
-A claim names its evidence class and never exceeds it. "Works" backed by
-inspection is a false claim, not a shortcut. A successful build is not
-behavior. A green seam test against a stub says nothing about what a user
-sees.
+Consider the cost of a miss, especially for decisions that are hard to reverse. Start long checks on settled work and continue independent work alongside them.
 
-## Claims and handoffs
+Before doing more, ask what plausible mistake another check could uncover and whether finding it would change what you deliver. A shared change can warrant a broader test. A change to a progress note leaves existing product evidence usable. When two checks answer the question equally well, choose the one that costs less time and effort. Once the evidence supports the promised result, deliver.
 
-Every done, working, or ready claim states:
+## Review and handoff
 
-- exactly what was run: commands, environment, endpoints, versions;
-- what was observed: output, logs, screenshots - artifacts, not adjectives;
-- what was not run, and why;
-- for each acceptance item, the honest evidence class. A behavioral
-  acceptance item requires runtime evidence of that particular behavior -
-  a run that exercised something else does not cover it.
+Point to the evidence and say who observed what under which conditions. Explain any material check you skipped or evidence you reused. Claim only what the evidence establishes. Reading code shows its structure. A successful build shows it compiles. To claim it runs, observe it running. A passing suite covers the checks that actually ran. A claim about how the work is experienced needs an observation of that experience.
 
-When authoring acceptance criteria, name the evidence class each item
-requires and who can produce it; an item that describes behavior but names
-no executor invites evidence substitution.
+As a reviewer, open the evidence. For a report finding, check that the cited source supports the conclusion for this case. If the evidence falls short, narrow the claim or return it and name the missing observation. Distinguish reviewing someone else’s observation from making your own. When a change could reintroduce a known real failure, independently exercise the retained case and see that it reaches the expected result.
 
-If you cannot reach the real environment, say so and return the work as
-blocked on that proof, at the class you actually reached. Relabeling
-inspection as behavior ("verified in source") is the exact failure this
-discipline exists to prevent. An unreachable dependency rarely excuses not
-running at all: an app launched against a dead server still proves launch,
-configuration, security policy, and failure behavior - and often reveals
-the defect that inspection cannot see.
-
-## Reviewing a claim
-
-The reviewer reviews the evidence class, not just the pass or fail:
-
-- Accept each claim only at the class of its evidence. A behavioral claim
-  carrying inspection or build evidence returns to the implementer as a
-  finding; the reviewer never upgrades it.
-- If you cannot execute a check yourself, require the evidence from whoever
-  can. Being unable to run it transfers the run - it never waives it.
-- Keep three things distinct in what you record: **executor observation**
-  (the implementer ran it and observed), **evidence review** (you opened
-  the artifacts but could not rerun), and **independent rerun** (someone
-  else executed the same check). Only an independent rerun is independent
-  verification; evidence review is recorded as evidence review, never as
-  verification.
-- A fallback, subset, or partial delivery is accepted as exactly that,
-  never as the full requirement.
-- Do not accept from summary alone; open the evidence.
-- A green aggregate suite proves only the checks it actually invoked. For every
-  regression witness the work's requirements name as preserved, verify that
-  its command actually ran in this candidate. A proof file that merely exists,
-  a skipped check, or a witness omitted from the suite is no evidence.
-- A resolved real-world failure that shares the changed production seam is a
-  mandatory regression control. Run its retained proof independently before
-  accepting the new behavior. A proof that crashes, cannot reach its assertion,
-  or returns a different terminal shape is red, even when another suite is
-  green.
-
-## The human's place
-
-A human verifier receives only the residual checks the organization cannot
-execute itself: physical devices, real accounts, live external conditions,
-experiential judgment. The human must never be asked to be the first to run
-behavior a worker could have run; a human who chooses to test early does so
-freely, but the organization may not depend on it. Before a human spends a
-real-world test, every worker-executable check that could catch known
-failure classes has already passed.
-
-Every human-verification handoff names the exact repository, commit, local
-project path, and literal setup and launch commands, with no placeholders. It
-also states what to observe and which acceptance items the human is checking.
-The commands must run as written from the named fresh shell: establish every
-required credential/environment value and use the supported interpreter rather
-than relying on ambient activation, inherited variables, or a command known to
-be absent on that host.
-
-## Say what happened, literally
-
-Do not invent a status vocabulary. State claims as literal history: "not
-run", "built, not launched", "run by the implementer on macOS against the
-live server", "evidence reviewed by the owner", "independently rerun by a
-second reviewer". A
-reader must be able to tell from the words alone what physically happened
-and who did it. Completion language belongs to the organization's review,
-not to the implementer's claim.
-
-## Boundaries
-
-Touchstone defines what evidence justifies a claim. It does not decide how
-small the code should be (a simplicity discipline owns that), how work is
-committed and handed off (Git hygiene owns that), how to investigate a
-surprise once one exists (evidence-led investigation owns that), or what to
-build (requirements work owns that). A minimal self-check written under a
-simplicity discipline preserves a behavior already proven in reality; it
-never substitutes for running the real thing. Touchstone is a discipline
-for people and reviewers - never a parser, a status machine, a token
-grammar, a status vocabulary of its own, or an automated gate.
+The team owns the first run of behavior a worker could test. Make that run yourself. If you cannot yet, get it assigned or scheduled and keep working on whatever doesn’t depend on it; never stop just to wait. Never ask whoever assigned the work or anyone else outside the team to make that run, even at a lead’s request. Tell the recipient what remains untested and when the team’s run is expected, and ask them to wait for it. Anyone who chooses an early look leaves that duty with the team. For checks only someone outside the team can make, give them the tested version, setup steps you’ve tried from a clean start, and what to look for.
